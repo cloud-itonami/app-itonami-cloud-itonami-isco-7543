@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-7543
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.prodgradesampleintakecoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-7543")
+  (:iri-base "https://itonami.cloud/ns/prodgrade-sample-intake-coordination#")
+
+  (class :prodgrade-sample-intake-coordination/SampleIntakeRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:prodgrade-sample-intake-coordination/DomainGovernedArtifact])
+    (:primary-key :prodgrade-sample-intake-coordination/entityId)
+    (:required [:prodgrade-sample-intake-coordination/entityId :prodgrade-sample-intake-coordination/sampleId :prodgrade-sample-intake-coordination/productCategory :prodgrade-sample-intake-coordination/intakeTimestamp :prodgrade-sample-intake-coordination/chainOfCustodyHash :prodgrade-sample-intake-coordination/isHazardous :prodgrade-sample-intake-coordination/quantityUnits])
+    (:invariant "chainOfCustodyHash must be non-empty and match the SHA-256 pattern before the record transitions to :intake-complete state.")
+    (:meaning "Enforces that every SampleIntakeRecord has a valid chainOfCustodyHash before any GradingSession can reference it."))
+
+  (class :prodgrade-sample-intake-coordination/GradingSession
+    (:extends [:kotoba/Resource])
+    (:implements [:prodgrade-sample-intake-coordination/DomainGovernedArtifact])
+    (:primary-key :prodgrade-sample-intake-coordination/entityId)
+    (:required [:prodgrade-sample-intake-coordination/entityId :prodgrade-sample-intake-coordination/sessionId :prodgrade-sample-intake-coordination/scheduledStart :prodgrade-sample-intake-coordination/scheduledEnd :prodgrade-sample-intake-coordination/governorApprovalState :prodgrade-sample-intake-coordination/testMethodCode :prodgrade-sample-intake-coordination/actualDurationMinutes])
+    (:invariant "For every GradingSession with governorApprovalState equal to 'approved', there must exist at least one GovernorDecisionLog with decisionOutc")
+    (:meaning "Ensures that no GradingSession can reach :commit state without a corresponding approved GovernorDecisionLog entry."))
+
+  (class :prodgrade-sample-intake-coordination/GraderTesterProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:prodgrade-sample-intake-coordination/DomainGovernedArtifact])
+    (:primary-key :prodgrade-sample-intake-coordination/entityId)
+    (:required [:prodgrade-sample-intake-coordination/entityId :prodgrade-sample-intake-coordination/operatorId :prodgrade-sample-intake-coordination/certificationLevel :prodgrade-sample-intake-coordination/lastCalibrationDate :prodgrade-sample-intake-coordination/isActive :prodgrade-sample-intake-coordination/yearsOfExperience])
+    (:invariant "A GradingSession cannot be created with a GraderTesterProfile where isActive is false or certificationLevel is null.")
+    (:meaning "Validates that only active and certified GraderTesterProfiles can be assigned to GradingSessions."))
+
+  (class :prodgrade-sample-intake-coordination/TestingFacility
+    (:extends [:kotoba/Resource])
+    (:implements [:prodgrade-sample-intake-coordination/DomainGovernedArtifact])
+    (:primary-key :prodgrade-sample-intake-coordination/entityId)
+    (:required [:prodgrade-sample-intake-coordination/entityId :prodgrade-sample-intake-coordination/facilityId :prodgrade-sample-intake-coordination/facilityName :prodgrade-sample-intake-coordination/complianceStatus :prodgrade-sample-intake-coordination/maxConcurrentSessions :prodgrade-sample-intake-coordination/lastInspectionDate :prodgrade-sample-intake-coordination/isRemoteCapable])
+    (:invariant "The count of GradingSessions linked to a TestingFacility with scheduledStart overlapping the current time must not exceed maxConcurrentSessi")
+    (:meaning "Prevents over-scheduling of TestingFacilities beyond their maxConcurrentSessions limit."))
+
+  (class :prodgrade-sample-intake-coordination/GovernorDecisionLog
+    (:extends [:kotoba/Resource])
+    (:implements [:prodgrade-sample-intake-coordination/DomainGovernedArtifact])
+    (:primary-key :prodgrade-sample-intake-coordination/entityId)
+    (:required [:prodgrade-sample-intake-coordination/entityId :prodgrade-sample-intake-coordination/decisionId :prodgrade-sample-intake-coordination/decisionOutcome :prodgrade-sample-intake-coordination/decisionTimestamp :prodgrade-sample-intake-coordination/actorNodeId :prodgrade-sample-intake-coordination/isHardGate :prodgrade-sample-intake-coordination/evidenceHash])
+    (:invariant "If an AdvisorRecommendation has confidenceScore less than 0.7, the associated GradingSession must have governorApprovalState equal to 'pendi")
+    (:meaning "Requires that AdvisorRecommendations with confidenceScore below 0.7 must trigger a :request-approval escalation rather than auto-commit."))
+
+  (class :prodgrade-sample-intake-coordination/AdvisorRecommendation
+    (:extends [:kotoba/Resource])
+    (:implements [:prodgrade-sample-intake-coordination/DomainGovernedArtifact])
+    (:primary-key :prodgrade-sample-intake-coordination/entityId)
+    (:required [:prodgrade-sample-intake-coordination/entityId :prodgrade-sample-intake-coordination/recommendationId :prodgrade-sample-intake-coordination/confidenceScore :prodgrade-sample-intake-coordination/recommendedAction :prodgrade-sample-intake-coordination/rationaleText :prodgrade-sample-intake-coordination/generatedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A recommendation produced by the Product Grader/Tester Advisor during the :advise phase of the actor state graph."))
+
+  (relation :prodgrade-sample-intake-coordination/sessionAssignedSamples
+    (:from :prodgrade-sample-intake-coordination/GradingSession)
+    (:to :prodgrade-sample-intake-coordination/SampleIntakeRecord)
+    (:foreign-key :prodgrade-sample-intake-coordination/entityId))
+
+  (relation :prodgrade-sample-intake-coordination/sessionConductedByOperator
+    (:from :prodgrade-sample-intake-coordination/GradingSession)
+    (:to :prodgrade-sample-intake-coordination/GraderTesterProfile)
+    (:foreign-key :prodgrade-sample-intake-coordination/entityId))
+
+  (relation :prodgrade-sample-intake-coordination/sessionHeldAtFacility
+    (:from :prodgrade-sample-intake-coordination/GradingSession)
+    (:to :prodgrade-sample-intake-coordination/TestingFacility)
+    (:foreign-key :prodgrade-sample-intake-coordination/entityId))
+
+  (relation :prodgrade-sample-intake-coordination/governorDecisionForSession
+    (:from :prodgrade-sample-intake-coordination/GovernorDecisionLog)
+    (:to :prodgrade-sample-intake-coordination/GradingSession)
+    (:foreign-key :prodgrade-sample-intake-coordination/entityId))
+
+  (relation :prodgrade-sample-intake-coordination/advisorRecommendationForSession
+    (:from :prodgrade-sample-intake-coordination/AdvisorRecommendation)
+    (:to :prodgrade-sample-intake-coordination/GradingSession)
+    (:foreign-key :prodgrade-sample-intake-coordination/entityId))
+
+  (action :prodgrade-sample-intake-coordination/log-sample-intake
+    (:target :prodgrade-sample-intake-coordination/SampleIntakeRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new physical product sample into the intake ledger, computing the chain-of-custody hash and triggering the :intake state-graph node."))
+
+  (action :prodgrade-sample-intake-coordination/schedule-grading-session
+    (:target :prodgrade-sample-intake-coordination/GradingSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new grading or testing session linked to samples, operators, and facilities, initiating the :advise phase of the actor pipeline."))
+
+  (action :prodgrade-sample-intake-coordination/approve-governor-gate
+    (:target :prodgrade-sample-intake-coordination/GovernorDecisionLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a human-in-the-loop approval decision at the :request-approval node, allowing the session to proceed to :commit when :ok? is true."))
+
+  (action :prodgrade-sample-intake-coordination/escalate-governor-gate
+    (:target :prodgrade-sample-intake-coordination/GovernorDecisionLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a session for escalation when :escalate? is true, routing the decision to a senior operator or external reviewer."))
+
+  (action :prodgrade-sample-intake-coordination/hold-session-hard-gate
+    (:target :prodgrade-sample-intake-coordination/GradingSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Places a session into :hold state when :hard? is true, suspending all downstream processing until manually released."))
+
+  (action :prodgrade-sample-intake-coordination/update-operator-certification
+    (:target :prodgrade-sample-intake-coordination/GraderTesterProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the certification level and calibration date for a grader or tester profile, re-validating eligibility for active sessions."))
+
+)
