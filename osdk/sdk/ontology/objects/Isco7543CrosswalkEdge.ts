@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GradingSession } from './GradingSession.js';
+import type { Isco7543ConceptNode } from './Isco7543ConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,33 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SampleIntakeRecord {
+export namespace Isco7543CrosswalkEdge {
   export type PropertyKeys =
-    | 'chainOfCustodyHash'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'intakeTimestamp'
-    | 'isHazardous'
-    | 'productCategory'
-    | 'quantityUnits'
-    | 'sampleId'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sessions: $SingleLinkAccessor<GradingSession>;
+    readonly sourceConcept: $SingleLinkAccessor<Isco7543ConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChainOfCustodyHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chainOfCustodyHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,15 +58,15 @@ export namespace SampleIntakeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -75,33 +82,33 @@ export namespace SampleIntakeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IntakeTimestamp'
+     *   display name: 'MappingRelation'
      */
-    readonly intakeTimestamp: $PropType['timestamp'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsHazardous'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isHazardous: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProductCategory'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly productCategory: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'QuantityUnits'
+     *   display name: 'TargetConceptCode'
      */
-    readonly quantityUnits: $PropType['integer'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SampleId'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly sampleId: $PropType['string'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -117,35 +124,35 @@ export namespace SampleIntakeRecord {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SampleIntakeRecord, SampleIntakeRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco7543CrosswalkEdge, Isco7543CrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SampleIntakeRecord.Props = keyof SampleIntakeRecord.Props,
-  > = $Osdk.Instance<SampleIntakeRecord, OPTIONS, K>;
+    K extends keyof Isco7543CrosswalkEdge.Props = keyof Isco7543CrosswalkEdge.Props,
+  > = $Osdk.Instance<Isco7543CrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SampleIntakeRecord.Props = keyof SampleIntakeRecord.Props,
+    K extends keyof Isco7543CrosswalkEdge.Props = keyof Isco7543CrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SampleIntakeRecord extends $ObjectTypeDefinition {
+export interface Isco7543CrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SampleIntakeRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco7543CrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SampleIntakeRecord.ObjectSet;
-    props: SampleIntakeRecord.Props;
-    linksType: SampleIntakeRecord.Links;
-    strictProps: SampleIntakeRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'SampleIntakeRecord';
-    description: 'A logged physical product sample received for grading or testing, tracked through its lifecycle from receipt to disposition.';
-    displayName: 'Sample Intake Record';
+    objectSet: Isco7543CrosswalkEdge.ObjectSet;
+    props: Isco7543CrosswalkEdge.Props;
+    linksType: Isco7543CrosswalkEdge.Links;
+    strictProps: Isco7543CrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Isco7543CrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISCO-7543 concepts to external registries.';
+    displayName: 'ISCO-7543 Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +160,30 @@ export interface SampleIntakeRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sessions: $ObjectMetadata.Link<GradingSession, false>;
+      sourceConcept: $ObjectMetadata.Link<Isco7543ConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChainOfCustodyHash'
+       *   display name: 'CanonicalTargetId'
        */
-      chainOfCustodyHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +193,15 @@ export interface SampleIntakeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,33 +217,33 @@ export interface SampleIntakeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IntakeTimestamp'
+       *   display name: 'MappingRelation'
        */
-      intakeTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsHazardous'
+       *   display name: 'OntologyVerificationState'
        */
-      isHazardous: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProductCategory'
+       *   display name: 'RepositoryAnchorId'
        */
-      productCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'QuantityUnits'
+       *   display name: 'TargetConceptCode'
        */
-      quantityUnits: $PropertyDef<'integer', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SampleId'
+       *   display name: 'TargetSchemeCode'
        */
-      sampleId: $PropertyDef<'string', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -244,21 +257,21 @@ export interface SampleIntakeRecord extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.SampleIntakeRecord';
+    rid: 'ri.Isco7543CrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SampleIntakeRecord = {
+export const Isco7543CrosswalkEdge = {
   type: 'object',
-  apiName: 'SampleIntakeRecord',
+  apiName: 'Isco7543CrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SampleIntakeRecord',
+    rid: 'ri.Isco7543CrosswalkEdge',
   },
-} satisfies SampleIntakeRecord & { internalDoNotUseMetadata: { rid: string } } as SampleIntakeRecord;
+} satisfies Isco7543CrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Isco7543CrosswalkEdge;
